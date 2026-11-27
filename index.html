@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Chrono Lattice — ABX Harmonic Generative Toy</title>
+<style>
+  html,body{margin:0;height:100%;background:#120f17;color:#f5efe2;font-family:system-ui,sans-serif;overflow:hidden}
+  #hud{position:fixed;top:12px;left:12px;z-index:10;background:rgba(16,18,24,0.82);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.14);border-radius:10px;padding:10px 14px;font-size:12px;line-height:1.45;max-width:340px}
+  #hud h1{margin:0 0 4px;font-size:15px;color:#f6c95d}
+  #hud code{background:rgba(255,255,255,0.08);padding:1px 5px;border-radius:4px}
+  #hud .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  #hud button{background:#232836;color:#f5efe2;border:1px solid #3c4358;border-radius:6px;padding:4px 9px;font-size:11.5px;cursor:pointer}
+  #hud button:hover{border-color:#f6c95d}
+  #meta{margin-top:6px;color:#b8c1d1;font-size:11px}
+</style>
+</head>
+<body>
+<div id="hud">
+  <h1>Chrono Lattice</h1>
+  <div>Interactive deterministic harmonic lattice built for <b>ABX</b> on Base. Move pointer to warp harmonics, click canvas to cycle geometry mode, press <code>Space</code> to pause.</div>
+  <div class="row">
+    <button id="reroll">New Seed</button>
+    <button id="palBtn">Cycle Palette</button>
+    <a href="https://basescan.org/address/0x796F913554BbaA83119C9f6f3721Ed060D5d524d" target="_blank" rel="noopener" style="background:#232836;color:#f6c95d;border:1px solid #3c4358;border-radius:6px;padding:4px 9px;font-size:11.5px;text-decoration:none">Base Contract</a>
+    <a href="https://resolver.abx.io/a/8453/0x796f913554bbaa83119c9f6f3721ed060d5d524d/0" target="_blank" rel="noopener" style="background:#232836;color:#38bdf8;border:1px solid #3c4358;border-radius:6px;padding:4px 9px;font-size:11.5px;text-decoration:none">ABX Live #0</a>
+  </div>
+  <div id="meta">Loading token seed...</div>
+</div>
+<script>
+const p = new URLSearchParams(location.search);
+const pals = ['Solar','Tidal','Obsidian','Verdant'];
+let pi = 0;
+function randHash() {
+  const b = new Uint8Array(32); crypto.getRandomValues(b);
+  return '0x' + [...b].map(x => x.toString(16).padStart(2,'0')).join('');
+}
+window.abx = {
+  tokenData: { tokenId: p.get('tokenId') || '0', hash: p.get('hash') || '0x27112026cafe1988aabbccddeeff0011223344556677889900aabbccddeeff00' },
+  params: { palette: p.get('palette') || '', rings: p.get('rings') || '' },
+  traits(t) {
+    document.getElementById('meta').textContent = 'Traits: ' + Object.entries(t).map(([k,v]) => k + '=' + v).join(' · ') + ' | Hash: ' + window.abx.tokenData.hash.slice(0,12) + '...';
+  }
+};
+document.getElementById('reroll').onclick = () => { location.search = '?hash=' + randHash(); };
+document.getElementById('palBtn').onclick = () => {
+  const cur = p.get('palette');
+  pi = (pals.indexOf(cur) + 1) % pals.length;
+  location.search = '?hash=' + window.abx.tokenData.hash + '&palette=' + pals[pi];
+};
+</script>
+<script src="./sketch.js"></script>
+</body>
+</html>

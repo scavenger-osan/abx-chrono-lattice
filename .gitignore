@@ -1,0 +1,7 @@
+.abx-self-host/
+.env
+.env.*
+node_modules/
+*.db
+*.sqlite
+*.log
